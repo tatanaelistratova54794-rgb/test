@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гардероб новой себя — интерактивная программа</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1a1f2e;--emerald:#2d5a4b;--burg:#5e2e3a;--gold:#b29b6b;--paper:#eaddcf;--paper2:#d4c3b3;--ink:#2c241b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dark);font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.65;color:var(--ink)}
+.book{max-width:860px;margin:0 auto;background:var(--paper);border:2px solid var(--gold);box-shadow:0 0 50px rgba(0,0,0,.7);padding:56px 60px}
+h1,h2,h3,.cin{font-family:'Cinzel',serif}
+h1{font-size:34px;color:var(--burg);text-align:center;letter-spacing:2px;margin:10px 0 6px}
+.sub{text-align:center;font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;color:var(--emerald);text-transform:uppercase}
+.badge{display:block;width:max-content;margin:18px auto;border:1px solid var(--gold);color:var(--burg);font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;padding:6px 18px;text-transform:uppercase}
+.epigraph{font-style:italic;font-size:21px;text-align:center;color:var(--burg);border-left:3px solid var(--gold);border-right:3px solid var(--gold);padding:18px 26px;margin:34px auto;max-width:640px}
+h2{font-size:26px;color:var(--emerald);border-top:1px solid var(--gold);padding-top:26px;margin-top:56px;text-align:center}
+h2 small{display:block;font-size:13px;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+h3{color:var(--burg);font-size:19px}
+nav{position:sticky;top:0;z-index:50;background:var(--dark);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center}
+nav a{color:var(--paper);text-decoration:none;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;padding:4px 6px}
+nav a.done::after{content:" ✓";color:var(--gold)}
+nav a:hover{color:var(--gold)}
+.pbar{height:8px;background:rgba(178,155,107,.25);border:1px solid var(--gold);margin:8px auto 0;max-width:860px}
+.pbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+#plabel{text-align:center;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;padding:6px 0 10px;background:var(--dark)}
+.q{background:var(--paper2);border:1px solid var(--gold);padding:16px 20px;margin:14px 0}
+.qt{margin:0 0 10px;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill input{display:none}
+.pill span{display:inline-block;border:1px solid var(--burg);color:var(--burg);padding:6px 14px;font-size:15px;cursor:pointer;font-family:'Cinzel',serif;transition:.2s}
+.pill input:checked+span{background:var(--burg);color:var(--gold);border-color:var(--gold)}
+.btn{display:inline-block;background:var(--burg);color:var(--gold);border:1px solid var(--gold);padding:13px 34px;font-family:'Cinzel',serif;font-size:15px;letter-spacing:1px;cursor:pointer;text-decoration:none;transition:.25s;margin:8px 6px 0 0}
+.btn:hover{background:var(--gold);color:var(--burg)}
+.btn.ghost{background:transparent;color:var(--burg)}
+.result{display:none;background:rgba(45,90,75,.08);border:2px solid var(--emerald);padding:26px 30px;margin-top:22px}
+.result.show{display:block}
+.result h3{margin-top:0;color:var(--emerald)}
+.big{font-family:'Cinzel',serif;font-size:46px;color:var(--burg);text-align:center;margin:6px 0}
+.hint{color:var(--burg);font-style:italic}
+.sign{border:1px solid var(--gold);background:var(--paper2);padding:14px 18px;margin:12px 0}
+.ck{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:600}
+.ck input{width:20px;height:20px;accent-color:var(--burg);margin-top:4px;flex:none}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--emerald);font-family:'Cinzel',serif;font-size:14px}
+.signbody{padding:8px 4px 2px;font-size:17px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}
+.stagecard input{display:none}
+.stagecard span{display:block;border:1px solid var(--gold);background:var(--paper2);padding:16px;cursor:pointer;height:100%;transition:.2s}
+.stagecard b{font-family:'Cinzel',serif;color:var(--burg);display:block;margin-bottom:6px;font-size:16px}
+.stagecard small{font-size:15px;font-style:italic}
+.stagecard input:checked+span{background:var(--dark);color:var(--paper);border-color:var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.stagecard input:checked+span b{color:var(--gold)}
+blockquote{border-left:4px solid var(--burg);margin:16px 0;padding:10px 18px;font-style:italic;color:var(--burg);background:rgba(94,46,58,.05)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.zone{border:1px solid var(--gold);padding:12px;background:var(--paper2);font-size:15px}
+.zone b{font-family:'Cinzel',serif;color:var(--emerald);display:block;font-size:14px;margin-bottom:4px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--gold);padding:12px 0}
+.frow p{margin:0;flex:1 1 340px;font-weight:600}
+input[type=text],select{width:100%;padding:11px 14px;font-family:'Cormorant Garamond',serif;font-size:18px;border:1px solid var(--gold);background:#fff8f0;color:var(--ink);margin:6px 0 14px}
+label.fl{font-family:'Cinzel',serif;font-size:14px;color:var(--emerald);letter-spacing:1px}
+pre#manifest{white-space:pre-wrap;font-family:'Cormorant Garamond',serif;font-size:19px;background:#fff8f0;border:2px solid var(--gold);padding:26px;line-height:1.7}
+.week{border:1px solid var(--gold);background:var(--paper2);padding:16px 20px;margin:14px 0}
+.week h3{margin:0 0 8px}
+.wbar{height:10px;border:1px solid var(--gold);background:rgba(178,155,107,.2);margin:10px 0}
+.wbar i{display:block;height:100%;background:var(--emerald);width:0;transition:width .4s}
+.cta{background:var(--dark);color:var(--paper);border:2px solid var(--gold);padding:40px;text-align:center;margin-top:60px}
+.cta h2{color:var(--gold);border:none;margin-top:0;padding-top:0}
+.divider{text-align:center;color:var(--gold);font-size:22px;letter-spacing:10px;margin:36px 0}
+.note{font-size:15px;font-style:italic;color:var(--emerald)}
+footer{text-align:center;padding:26px;font-size:14px;color:var(--emerald)}
+@media(max-width:640px){.book{padding:26px 18px}h1{font-size:26px}.big{font-size:36px}.frow p{flex-basis:100%}}
+@media print{nav,#plabel,.pbar,.btn,.no-print{display:none!important}body{background:#fff}.book{border:none;box-shadow:none;max-width:100%;padding:10px}.q,.sign,.week,.stagecard span{break-inside:avoid}h2{break-after:avoid}.result.show{display:block}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#m1" id="n1">1 · Зеркало</a><a href="#m2" id="n2">2 · 5 признаков</a><a href="#m3" id="n3">3 · Ваш поворот</a><a href="#m4" id="n4">4 · Фильтр вещи</a><a href="#m5" id="n5">5 · Манифест</a><a href="#m6" id="n6">6 · 42 дня</a><a href="#cta">Разбор</a>
+</nav>
+<div class="pbar"><i id="pfill"></i></div>
+<div id="plabel">Модулей пройдено: 0 из 6</div>
+
+<div class="book">
+<span class="badge">Премиум-формат · интерактивная воркбук-программа</span>
+<h1>ГАРДЕРОБ НОВОЙ СЕБЯ</h1>
+<p class="sub">42 дня · от зеркала в тумане — к живому отражению</p>
+
+<div class="epigraph">«Полный шкаф — а надеть нечего. Не потому, что мало вещей. А потому, что в нём пока нет женщины, которая живёт сегодня».</div>
+
+<!-- Замените этот абзац вашей личной историей — это усилит доверие -->
+<p>Я знаю это стояние у шкафа: вещей много, а себя в них — не узнать. Знаю платья «на когда похудею» и футболки «в которых не жалко». Я прошла этот путь сама — и вывела метод для женщин в точке перехода. Он стоит на трёх опорах: психология идентичности (архетипы — языки нашей души), воплощённое познание (одежда влияет не только на то, как нас видят, но и на то, как мы думаем и держимся) и маленькие честные шаги вместо насилия над собой.</p>
+
+<h3>Эта программа — для вас, если:</h3>
+<ul>
+  <li>«Вот похудею / ребёнок подрастёт / буду в ресурсе — тогда…» — а красивое ждёт годами;</li>
+  <li>дома — «в чём не жалко», в люди — «приличное», и жизнь будто черновик;</li>
+  <li>роль уже сменилась (профессия, статус, город) — а шкаф служит прежней вам;</li>
+  <li>тело изменилось — и шопинг стал либо эйфорией, либо наказанием;</li>
+  <li>«вроде всё нормально» — но в зеркале: «не я».</li>
+</ul>
+<p class="note">Как работать: 2 раза в неделю по 20–30 минут, модули по порядку. Ответы сохраняются в вашем браузере — можно закрыть страницу и вернуться. Никуда не отправляются: это пространство только ваше. Кнопка «Печать / PDF» — в конце.</p>
+
+<h2 id="m1"><small>Модуль 1 · Диагностика</small>Зеркало: индекс отражения</h2>
+<p>12 утверждений. Отвечайте не «как правильно», а как есть на этой неделе. Числа честнее ощущений.</p>
+<div id="test"></div>
+<button class="btn" onclick="calcTest()">Рассчитать мой индекс отражения</button>
+<p class="hint" id="testhint"></p>
+<div class="result" id="testres"></div>
+
+<h2 id="m2"><small>Модуль 2 · Узнавание</small>5 признаков, что гардероб не отражает вас</h2>
+<p>Отметьте то, что про вас. Под каждым признаком — «что происходит на самом деле» и микрошаг.</p>
+<div id="signs"></div>
+<button class="btn ghost" onclick="noneSigns()">Ничего из этого не про меня</button>
+<div class="result" id="signres"></div>
+
+<h2 id="m3"><small>Модуль 3 · Персональный протокол</small>Ваш поворот</h2>
+<p>Гардероб «ломается» не сам по себе — он застревает в точке перехода. Найдите свою — и получите протокол именно под неё.</p>
+<div class="stages" id="stages"></div>
+<div class="result" id="stageres"></div>
+
+<h2 id="m4"><small>Модуль 4 · Инструмент</small>Фильтр вещи: аудит без насилия</h2>
+<p>Мы ничего не «выбрасываем». Мы распределяем вещи по четырём зонам — и каждой находим честное место.</p>
+<div class="zones">
+  <div class="zone"><b>Ядро</b>Ношу и люблю. На уровне глаз, в быстром доступе.</div>
+  <div class="zone"><b>Пауза</b>Сомневаюсь. Вешалка крючком наружу, срок — 30 дней.</div>
+  <div class="zone"><b>Архив</b>Прошлая я. Поблагодарить и отпустить: продать, отдать.</div>
+  <div class="zone"><b>Новая я</b>Пустое место для будущей капсулы. Не забивать старым.</div>
+</div>
+<p>Возьмите одну «спорную» вещь и прогоните её через 5 вопросов:</p>
+<div id="filter"></div>
+<button class="btn" onclick="calcFilter()">Вынести вердикт по вещи</button>
+<p class="hint" id="filterhint"></p>
+<div class="result" id="filterres"></div>
+
+<h2 id="m5"><small>Модуль 5 · Планирование будущего</small>Портрет новой себя</h2>
+<p>Гардероб собирается не под «похудею», а под женщину, которой вы становитесь. Заполните — и программа соберёт ваш личный манифест. Его можно скачать и повесить внутри дверцы шкафа.</p>
+<label class="fl">Моё имя</label><input type="text" id="p-name" placeholder="Как к вам обращаться">
+<label class="fl">Три слова состояния, в которых я хочу жить (не «стиль» — состояние)</label>
+<input type="text" id="p-w1" placeholder="например: спокойствие"><input type="text" id="p-w2" placeholder="например: чуткость"><input type="text" id="p-w3" placeholder="например: глубина">
+<label class="fl">Мой архетип-союзник на этот период</label>
+<select id="p-arch"></select>
+<label class="fl">Моя якорная вещь (надела — и я в себе)</label><input type="text" id="p-anchor" placeholder="кольцо, жакет, палантин…">
+<label class="fl">Первая покупка «потому что я живая сегодня»</label><input type="text" id="p-buy" placeholder="что это будет?">
+<button class="btn" onclick="makeManifest()">Собрать мой манифест</button>
+<p class="hint" id="phint"></p>
+<div class="result" id="mres"><pre id="manifest"></pre><button class="btn" onclick="downloadManifest()">Скачать манифест (.txt)</button></div>
+
+<h2 id="m6"><small>Модуль 6 · Маршрут</small>42 дня пересборки</h2>
+<p>По одному фокусу на неделю. Отмечайте выполненное — прогресс сохраняется.</p>
+<div class="wbar"><i id="wfill"></i></div>
+<p class="cin" id="wlabel" style="color:var(--emerald)">Выполнено шагов: 0 из 18</p>
+<div id="weeks"></div>
+
+<div class="cta" id="cta">
+  <h2>Приглашение в глубину</h2>
+  <p>Эта программа — карта. Но иногда нужен проводник, который знает тропу.<br>Личный разбор «Зеркало новой себя», 90 минут: ваша карта отражения, три архетипа-союзника, капсула из 5–7 вещей под вашу главную роль и маршрут, собранный под вашу жизнь, а не под «идеальную женщину».</p>
+  <!-- ЗАМЕНИТЕ # на ссылку записи (личка ТГ / форма / оплата) -->
+  <a class="btn" href="#">Записаться на разбор</a>
+  <a class="btn ghost" href="#" style="color:var(--gold)">Вернуться в канал</a>
+</div>
+
+<div class="divider">✧ ✦ ✧</div>
+<p style="text-align:center">
+  <button class="btn" onclick="window.print()">Печать / сохранить в PDF</button>
+  <button class="btn ghost" onclick="resetAll()">Начать заново</button>
+</p>
+<footer>© [Ваше имя] · Психология стиля и архетипы идентичности · «Гардероб новой себя»</footer>
+</div>
+<noscript><p style="color:#fff;text-align:center">Для работы программы включите JavaScript в браузере.</p></noscript>
+
+<script>
+const KEY="wardrobe_new_self_v1";
+const LABELS=["Не про меня","Иногда","Часто","Это моя история"];
+const QUESTIONS=[
+"Шкаф полный, а утром я снова надеваю одно и то же.",
+"В примерочной я себе нравлюсь, а дома в этих вещах — нет.",
+"Я храню вещи «на похудею», «на выход», «на всякий случай».",
+"Мои покупки чаще про скидку и настроение, чем про меня.",
+"Я одеваюсь так, чтобы «не выделяться» и «быть уместной».",
+"В моём шкафу живёт женщина, которой я была 5–10 лет назад.",
+"После перемен (тело, роль, возраст, статус) я не понимаю, что мне идёт теперь.",
+"Я покупаю «как у неё» — и эти вещи не становятся моими.",
+"Есть вещи с бирками: жду «подходящей жизни».",
+"Комплименты вещам я слышу чаще, чем комплименты мне в них.",
+"Я боюсь надеть то, что действительно люблю: «а что скажут».",
+"Разбирая шкаф, я чувствую вину за потраченные деньги, а не свободу."];
+const PROFILES=[
+{max:30,t:"Зеркало в тумане",x:"Гардероб почти не обслуживает нынешнюю вас: в нём живут прошлая вы, чужие ожидания и гипотетическая «будущая идеальная». Это не приговор — это карта местности.",trap:"Ловушка: тотальная чистка «начну с нуля». Это насилие, а не трансформация.",step:"Ваш маршрут: модули 2–3. Сначала понять, чьи вещи вы носите, — и только потом трогать вешалки."},
+{max:55,t:"Чужие голоса",x:"Гардероб наполовину ваш, но в нём громко звучат голоса: «уместно», «что скажут», «как у неё». Ваши собственные слова пока тише.",trap:"Ловушка: покупать «правильные» вещи, которые так и не становятся вашими.",step:"Ваш маршрут: модуль 5. Три слова состояния станут фильтром каждой покупки."},
+{max:80,t:"Порог",x:"Вы уже в переходе — и гардероб перешёл наполовину. Одна его часть служит новой жизни, другая тянет в прежнюю. Отсюда утреннее «нечего надеть».",trap:"Ловушка: пытаться усидеть на двух стульях и угодить обеим жизням сразу.",step:"Ваш маршрут: модуль 3. Правило одной замены и якорная вещь достроят переход."},
+{max:100,t:"Живое зеркало",x:"Гардероб в основном отражает вас. Ваша задача — не ремонт, а тонкая настройка: вы меняетесь, и зеркало должно успевать за вами.",trap:"Ловушка: остановиться. «У меня всё хорошо» — иногда способ не пускать новое.",step:"Ваш маршрут: неделя 5 маршрута. Смелые сочетания и выходы «как новая я»."}];
+const SIGNS=[
+{t:"Полный шкаф — а каждое утро «нечего надеть».",p:"Вы ищете не вещь — вы ищете себя. На вешалках стоит прошлая вы: офисная, додекретная, «когда мне было 20». Нынешней просто нечего надеть.",s:"Сфотографируйте 5 самых носибельных образов и спросите про каждый: «Это какая я?»"},
+{t:"Красивое ждёт своего часа: бирки, «на похудею», «на выход».",p:"Синдром отложенной жизни. Эти вещи каждое утро шепчут: «Ты — черновик, настоящая ты будет потом». «Потом» — это не дата. Это привычка.",s:"Одну вещь «на потом» наденьте сегодня дома. Полка «на потом» — максимум 3 вещи."},
+{t:"Дома — «в чём не жалко», в люди — «приличное».",p:"Одежда «в которой не жалко» потихоньку становится жизнью, которую не жалко. А ваша жизнь идёт прямо сейчас: на площадке, у плиты, в созвоне.",s:"Соберите один домашний образ «не жалко, но нравится». Эти требования совместимы."},
+{t:"Шопинг поднимает настроение — а шкаф не собирается.",p:"Покупка как анестезия: тревога, усталость, «я заслужила». Или эйфория нового тела: «теперь мне всё можно!» Вещи приходят — но не становятся вашими.",s:"Правило 72 часов: захотелось — скриншот и три дня паузы. Ваше не убежит."},
+{t:"В новой роли я одеваюсь «чтобы не стыдно», а не «чтобы по-моему».",p:"Броня вместо выражения: офисный жакет на консультации, «как положено маме», «как у эксперта». Люди считывают броню — и не видят вас.",s:"Выпишите 3 слова, которые должен передавать ваш образ. Проверьте по фото у трёх людей."}];
+const STAGES=[
+{id:"later",t:"Отложенная жизнь",sub:"декрет, «когда похудею», «когда выдохну»",pain:"Вещи «на будущее тело» и «на будущую жизнь» каждое утро сообщают: нынешняя вы — проба, черновик. Декрет и быт — не пауза в жизни. Это её самый плотный кусок, и он уже идёт.",steps:["Выпишите свою реальную неделю: площадка, поликлиника, магазин, два выхода «в люди». Гардероб собирается под эти точки.","Соберите 7 готовых образов из вещей «не жалко, но нравится»: стирается, не мнётся, надевается за три минуты.","Два ресурсных образа для выхода без коляски — готовые, с обувью и сумкой, висят рядом.","Одна покупка просто потому, что вы живая сегодня. Не «когда похудею». Сегодня.","Полка «на потом» — максимум три вещи. Остальное продать или отдать: пусть носят живые женщины."],q:"Красивое — не приз за похудение. Это опора для женщины, которая живёт сейчас."},
+{id:"pro",t:"Профессиональный переход",sub:"новая профессия ещё не подтверждена",pain:"В шкафу две зоны — «офис» и «дом», а новой профессии нет ни в одной. Это не проблема вкуса — это незавершённый переход, и одежда честно показывает раскол.",steps:["Не увольняйте гардероб раньше, чем работу. Правило одной замены: база остаётся, меняется один слой (жёсткий жакет → мягкий, рубашка → тонкая шерсть).","Сформулируйте три слова, которые должен чувствовать клиент: не «стиль», а состояние. Проверьте по фото у трёх людей.","Соберите базу новой практики из 5–7 вещей: две базовые краски + два глубоких оттенка, матовые тактильные фактуры.","Заведите якорную вещь-переключатель: надела — вышла в практику, сняла — вернулась к себе.","Деньги на новую роль — из новой роли: первая вещь с первых трёх оплат. Это снимает вину «трачу на несостоявшуюся себя»."],q:"Старый гардероб не выбрасывать — интегрировать. Переход достраивается, а не сжигается."},
+{id:"body",t:"Новое тело",sub:"похудела, набрала, после родов",pain:"Тело изменилось — и шопинг качнулся в крайность: либо эйфория «теперь всё можно», либо наказание «мне ничего нельзя». Обе крайности скупают вещи, которые не собираются в гардероб.",steps:["Правило 72 часов на каждую покупку: захотелось — скриншот, ждём три дня.","Покупайте на нынешнее тело и капсулами по 5–7 вещей, а не «весь новый гардероб за месяц».","Правило «одна вошла — одна вышла»: новая вещь занимает место конкретной старой.","Отпразднуйте тело одной точной вещью, а не десятью случайными.","Раз в месяц — примерка ядра: тело продолжает меняться, гардероб имеет право успевать."],q:"Новое тело — не повод скупать магазин. Это повод познакомиться с собой заново."},
+{id:"chapter",t:"Новая глава",sub:"развод, переезд, дети выросли",pain:"Глава закрылась, а шкаф всё ещё одевает женщину из прошлой. Часть вещей держит не тело — она держит роль, которой больше нет. Отпустить страшно: будто предать ту себя.",steps:["Старое — не в мусор, а в «архив»: поблагодарите вещи за прожитую главу и отпустите без вины.","Купите одну вещь «не как раньше» — маленький флаг новой главы.","Верните чувственность и лёгкость через ткань и цвет: начните с аксессуара, не с переворота.","Сформулируйте три слова новой главы и повесьте список внутри дверцы шкафа.","Раз в неделю — один выход «как новая я»: даже за хлебом, даже на час."],q:"Та женщина не предана — она прожита. Одежда умеет хранить память, не запирая будущее."},
+{id:"quiet",t:"Тихая переоценка",sub:"«вроде всё нормально, но не моё»",pain:"Кризиса не было — а ощущение «не я» растёт. Это не каприз: душа просит голоса, которым в шкафу нет места. Обычно молчат Шут, Любовница или Творец.",steps:["Триггер-карта: чья одежда вас раздражает, чья восхищает? Там — ваш запрещённый архетип.","Цвет, который «никогда не ношу», — попробуйте в аксессуаре, не в платье.","Один неожиданный образ из того, что есть. Сфотографируйте. Не оценивайте.","Проведите ревизию «уместных» образов: чьим голосом они куплены — вашим, мамы, коллег?","Дайте молчащему архетипу один выход в неделю — по его ритуалу."],q:"«Нормально» — самое опасное слово в зеркале. Живое начинается там, где «по-моему»."}];
+const FQUESTIONS=[
+"Надевала ли я её за последние 3 месяца — по желанию, а не «потому что нечего»?",
+"Купила бы я её сегодня в магазине за полную цену — для нынешней себя?",
+"Забываю ли я в ней об одежде и думаю о своих делах (не одёргиваю, не прячу, не терплю)?",
+"Подходит ли она минимум к двум реальным сценариям моей нынешней недели?",
+"Сочетается ли она минимум с тремя вещами, которые у меня уже есть?"];
+const ARCH=[["Королева","порядок, достоинство и право занимать пространство"],["Воительница","границы, действие и «нет» без чувства вины"],["Волшебница","глубина, интуиция и преображение"],["Шут","лёгкость, игра и свобода от «что скажут»"],["Любовница","чувственность, контакт с телом и удовольствие"],["Спасительница в балансе","тепло и забота — в первую очередь о себе"],["Творец","уникальность и красота в необычном"]];
+const WEEKS=[
+{t:"Неделя 1 · Увидеть",tasks:["Выписать свою реальную неделю — все фактические выходы и сценарии","Пройти тест и 5 признаков в этой программе — честно","Сфотографировать 5 самых носибельных образов. Без оценки — только наблюдение"]},
+{t:"Неделя 2 · Освободить",tasks:["Провести одну категорию (например, верхи) через «Фильтр вещи»","Оставить на полке «на потом» максимум 3 вещи","Отдать или продать 3 вещи — как дар, а не как избавление от хлама"]},
+{t:"Неделя 3 · Опора",tasks:["Собрать 7 повседневных образов «не жалко, но нравится»","Собрать 2 ресурсных образа с обувью и сумкой — повесить рядом","Купить одну вещь просто потому, что я живая сегодня"]},
+{t:"Неделя 4 · Новая роль",tasks:["Сформулировать свои 3 слова состояния (модуль 5)","Сделать одну замену слоя в сторону новой себя","Выбрать якорную вещь и «надеть её в дело» — на значимый выход"]},
+{t:"Неделя 5 · Выход",tasks:["Три выхода в новых образах — даже на кофе, даже на час","Спросить у трёх людей «три слова по фото» и сверить со своими","Один раз сказать покупке «нет» через правило 72 часов — и записать ощущение"]},
+{t:"Неделя 6 · Закрепить",tasks:["Перепройти тест «Индекс отражения» и сравнить с первым результатом","Собрать капсулу 5–7 вещей под главную роль","Написать письмо прежней себе: с благодарностью, без вины"]}];
+
+let S=load()||{answers:{},signs:[false,false,false,false,false],signsNone:false,stage:null,filter:{},filterDone:false,portrait:{},manifestDone:false,testDone:false,weeks:Array(18).fill(false)};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+
+/* Модуль 1 */
+$("test").innerHTML=QUESTIONS.map((q,i)=>`<div class="q"><p class="qt">${i+1}. ${q}</p><div class="pills">${LABELS.map((l,v)=>`<label class="pill"><input type="radio" name="q${i}" value="${v}" ${S.answers[i]===v?"checked":""}><span>${l}</span></label>`).join("")}</div></div>`).join("");
+$("test").addEventListener("change",e=>{const m=/^q(\d+)$/.exec(e.target.name);if(m){S.answers[+m[1]]=+e.target.value;save();}});
+function testIndex(){let s=0;for(let i=0;i<12;i++)s+=S.answers[i]||0;return Math.round(100*(1-s/36));}
+function calcTest(){let miss=0;for(let i=0;i<12;i++)if(S.answers[i]===undefined)miss++;if(miss){$("testhint").textContent="Осталось ответить: "+miss+". Честность важнее скорости.";return;}$("testhint").textContent="";S.testDone=true;save();showTest();updateProgress();}
+function showTest(){const idx=testIndex();const p=PROFILES.find(p=>idx<=p.max);let hot=QUESTIONS.filter((q,i)=>S.answers[i]===3);if(!hot.length)hot=QUESTIONS.filter((q,i)=>S.answers[i]===2);hot=hot.slice(0,3);
+$("testres").innerHTML=`<div class="big">${idx}%</div><h3 style="text-align:center">Ваш профиль: «${p.t}»</h3><p>${p.x}</p><p><b>${p.trap}</b></p><p>${p.step}</p>${hot.length?`<p><b>Где зеркало мутит сильнее всего:</b></p><ul>${hot.map(h=>`<li>${h}</li>`).join("")}</ul>`:""}<p class="note">Индекс — не оценка вас. Это температура зеркала. Через 6 недель вы измерите её снова.</p>`;
+$("testres").classList.add("show");}
+
+/* Модуль 2 */
+$("signs").innerHTML=SIGNS.map((s,i)=>`<div class="sign"><label class="ck"><input type="checkbox" data-sign="${i}" ${S.signs[i]?"checked":""}><span>${i+1}. ${s.t}</span></label><details><summary>Что происходит на самом деле →</summary><div class="signbody"><p><b>Психология:</b> ${s.p}</p><p><b>Микрошаг:</b> ${s.s}</p></div></details></div>`).join("");
+$("signs").addEventListener("change",e=>{const i=e.target.dataset.sign;if(i!==undefined){S.signs[+i]=e.target.checked;S.signsNone=false;save();updateSigns();updateProgress();}});
+function noneSigns(){S.signs=[false,false,false,false,false];S.signsNone=true;document.querySelectorAll("[data-sign]").forEach(c=>c.checked=false);save();updateSigns();updateProgress();}
+function signsDone(){return S.signsNone||S.signs.some(Boolean);}
+function updateSigns(){if(!signsDone()){$("signres").classList.remove("show");return;}const n=S.signs.filter(Boolean).length;let v;
+if(S.signsNone&&n===0)v="<h3>Чистое зеркало</h3><p>Или смелое «пока не готова увидеть» — и то, и другое нормально. Пройдите тест в модуле 1: числа честнее ощущений.</p>";
+else if(n<=2)v=`<h3>Лёгкий туман · отмечено ${n} из 5</h3><p>Гардероб в основном служит вам, но одна-две зоны живут отдельной жизнью. Раскройте отмеченные признаки — там ваша точка роста.</p>`;
+else if(n<=4)v=`<h3>Гардероб живёт отдельной жизнью · ${n} из 5</h3><p>Дело не во вкусе и не в деньгах — в незавершённом переходе. Вам не нужен новый шкаф. Нужно вернуть в старый — нынешнюю вас. Ваши модули: 3 и 4.</p>`;
+else v="<h3>Шкаф прошлой или будущей вас · 5 из 5</h3><p>Это не приговор — это диагноз, а значит, есть план лечения. Сегодня ничего не выбрасывайте. Просто пройдите модули по порядку: 42 дня — и зеркало оживёт.</p>";
+$("signres").innerHTML=v;$("signres").classList.add("show");}
+
+/* Модуль 3 */
+$("stages").innerHTML=STAGES.map(s=>`<label class="stagecard"><input type="radio" name="stage" value="${s.id}" ${S.stage===s.id?"checked":""}><span><b>${s.t}</b><small>${s.sub}</small></span></label>`).join("");
+$("stages").addEventListener("change",e=>{S.stage=e.target.value;save();showStage();updateProgress();});
+function showStage(){const s=STAGES.find(x=>x.id===S.stage);if(!s)return;
+$("stageres").innerHTML=`<h3>Протокол: ${s.t}</h3><p>${s.pain}</p><ol>${s.steps.map(x=>`<li>${x}</li>`).join("")}</ol><blockquote>${s.q}</blockquote><p class="note">Этот протокол станет частью вашего манифеста в модуле 5.</p>`;
+$("stageres").classList.add("show");}
+
+/* Модуль 4 */
+$("filter").innerHTML=FQUESTIONS.map((q,i)=>`<div class="frow"><p>${i+1}. ${q}</p><div class="pills"><label class="pill"><input type="radio" name="f${i}" value="1" ${S.filter[i]===1?"checked":""}><span>Да</span></label><label class="pill"><input type="radio" name="f${i}" value="0" ${S.filter[i]===0?"checked":""}><span>Нет</span></label></div></div>`).join("");
+$("filter").addEventListener("change",e=>{const m=/^f(\d+)$/.exec(e.target.name);if(m){S.filter[+m[1]]=+e.target.value;save();}});
+function calcFilter(){let miss=0,yes=0;for(let i=0;i<5;i++){if(S.filter[i]===undefined)miss++;else yes+=S.filter[i];}if(miss){$("filterhint").textContent="Ответьте на все 5 вопросов — осталось: "+miss;return;}$("filterhint").textContent="";S.filterDone=true;save();showFilter(yes);updateProgress();}
+function showFilter(yes){let v;
+if(yes===5)v="<h3>Вердикт: ЯДРО</h3><p>Вещь служит нынешней вам. Её место — на уровне глаз, в быстром доступе. Носите с удовольствием и без «поберегу».</p>";
+else if(yes>=3)v="<h3>Вердикт: ПАУЗА 30 ДНЕЙ</h3><p>Разверните вешалку крючком наружу и поставьте дату. Надели за месяц — возвращайте в ядро. Не надели — в архив, без чувства вины.</p>";
+else v="<h3>Вердикт: АРХИВ С БЛАГОДАРНОСТЬЮ</h3><p>Поблагодарите вещь — и отпустите: продать, отдать. Пусть её носит живая женщина, а не гипотетическая будущая вы. Потраченные деньги — плата за опыт, а не долг, который надо донашивать.</p>";
+$("filterres").innerHTML=v+"<p class='note'>Так, категория за категорией, шкаф собирается заново — без мусорных пакетов и слёз.</p>";$("filterres").classList.add("show");}
+
+/* Модуль 5 */
+$("p-arch").innerHTML=ARCH.map((a,i)=>`<option value="${i}" ${String(S.portrait.arch)===String(i)?"selected":""}>${a[0]} — ${a[1]}</option>`).join("");
+["name","w1","w2","w3","anchor","buy"].forEach(k=>{const el=$("p-"+k);if(S.portrait[k])el.value=S.portrait[k];el.addEventListener("input",()=>{S.portrait[k]=el.value;save();});});
+$("p-arch").addEventListener("change",e=>{S.portrait.arch=e.target.value;save();});
+function manifestText(){const p=S.portrait;const a=ARCH[+(p.arch||0)];const st=STAGES.find(x=>x.id===S.stage);const idx=S.testDone?testIndex()+"%":"уточнится после теста в модуле 1";
+return `МАНИФЕСТ НОВОЙ СЕБЯ
+
+Я, ${p.name}, больше не откладываю свою жизнь на «потом».
+Моя точка перехода: ${st?st.t:"определю в модуле 3"}.
+Мой индекс отражения сегодня: ${idx} — это точка старта, а не приговор.
+
+Три слова, в которых я выбираю жить: ${p.w1}, ${p.w2}, ${p.w3}.
+Мой архетип-союзник: ${a[0]} — ${a[1]}.
+Моя якорная вещь: ${p.anchor||"выберу на неделе 4"}. Надела — и я в себе.
+Моя первая покупка «потому что я живая сегодня»: ${p.buy||"выберу на неделе 3"}.
+
+Я одеваюсь не для будущего тела и не для прошлой роли.
+Я одеваюсь для женщины, которая живёт сегодня.
+«Потом» — это не дата. Это привычка. И я выбираю другую.
+
+Дата: ${new Date().toLocaleDateString("ru-RU")}`;}
+function makeManifest(){const p=S.portrait;if(!p.name||!p.w1||!p.w2||!p.w3){$("phint").textContent="Заполните имя и три слова состояния — это сердце манифеста.";return;}$("phint").textContent="";S.manifestDone=true;save();$("manifest").textContent=manifestText();$("mres").classList.add("show");updateProgress();}
+function downloadManifest(){const b=new Blob(["\uFEFF"+manifestText()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Manifest-Novoy-Sebya.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+
+/* Модуль 6 */
+let wi=0;
+$("weeks").innerHTML=WEEKS.map(w=>`<div class="week"><h3>${w.t}</h3>${w.tasks.map(t=>{const idx=wi++;return `<label class="ck" style="font-weight:400;margin:6px 0"><input type="checkbox" data-w="${idx}" ${S.weeks[idx]?"checked":""}><span>${t}</span></label>`;}).join("")}</div>`).join("");
+$("weeks").addEventListener("change",e=>{const i=e.target.dataset.w;if(i!==undefined){S.weeks[+i]=e.target.checked;save();updateWeeks();updateProgress();}});
+function weekCount(){return S.weeks.filter(Boolean).length;}
+function updateWeeks(){const n=weekCount();$("wfill").style.width=(n/18*100)+"%";$("wlabel").textContent=`Выполнено шагов: ${n} из 18`+(n===18?" — маршрут пройден. Перепройдите тест в модуле 1 и сравните индекс.":"");}
+
+/* Прогресс и сервис */
+function updateProgress(){const done=[S.testDone,signsDone(),!!S.stage,S.filterDone,S.manifestDone,weekCount()>=15];const n=done.filter(Boolean).length;
+done.forEach((d,i)=>{const a=$("n"+(i+1));if(a)a.classList.toggle("done",d);});
+$("pfill").style.width=(n/6*100)+"%";$("plabel").textContent=`Модулей пройдено: ${n} из 6`;}
+function resetAll(){if(confirm("Стереть все ответы и начать программу заново?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload();}}
+window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+
+/* Восстановление */
+if(S.testDone)showTest();updateSigns();if(S.stage)showStage();
+if(S.filterDone){let y=0;for(let i=0;i<5;i++)y+=S.filter[i]||0;showFilter(y);}
+if(S.manifestDone){$("manifest").textContent=manifestText();$("mres").classList.add("show");}
+updateWeeks();updateProgress();
+</script>
+</body>
+</html>
